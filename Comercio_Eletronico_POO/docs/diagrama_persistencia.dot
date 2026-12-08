@@ -1,0 +1,25 @@
+digraph Persistencia {
+  rankdir=BT; nodesep=0.35; ranksep=0.9;
+  node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#FFFFFF"];
+  edge [fontname="Helvetica", fontsize=9];
+
+  DAO [fillcolor="#FFF4D6", label="{\<\<abstract\>\>\nDAO|+ arquivo : str\l+ classe : type\l+ objetos : list\l|+ caminho() : Path\l+ abrir()\l+ salvar()\l+ inserir(obj) : obj\l+ listar() : list\l+ listar_id(id) : obj\l+ atualizar(obj) : bool\l+ excluir(id) : bool\l}"];
+
+  ClienteDAO   [label="{ClienteDAO|arquivo = \"clientes.json\"\lclasse = Cliente\l}"];
+  CategoriaDAO [label="{CategoriaDAO|arquivo = \"categorias.json\"\lclasse = Categoria\l}"];
+  ProdutoDAO   [label="{ProdutoDAO|arquivo = \"produtos.json\"\lclasse = Produto\l}"];
+  VendaDAO     [label="{VendaDAO|arquivo = \"vendas.json\"\lclasse = Venda\l}"];
+  VendaItemDAO [label="{VendaItemDAO|arquivo = \"vendaitens.json\"\lclasse = VendaItem\l}"];
+
+  node [fillcolor="#E8F1FB"];
+  Cliente   [label="{Cliente|id, nome, email, fone, senha|to_json()\lfrom_json(dic)\lget_id() / set_id()\l}"];
+  Categoria [label="{Categoria|id, descricao|to_json()\lfrom_json(dic)\lget_id() / set_id()\l}"];
+  Produto   [label="{Produto|id, descricao, preco,\lestoque, id_categoria|to_json()\lfrom_json(dic)\lget_id() / set_id()\l}"];
+  Venda     [label="{Venda|id, data, carrinho,\ltotal, id_cliente|to_json()\lfrom_json(dic)\lget_id() / set_id()\l}"];
+  VendaItem [label="{VendaItem|id, qtd, preco,\lid_venda, id_produto|to_json()\lfrom_json(dic)\lget_id() / set_id()\l}"];
+
+  edge [arrowhead=empty];
+  ClienteDAO -> DAO; CategoriaDAO -> DAO; ProdutoDAO -> DAO; VendaDAO -> DAO; VendaItemDAO -> DAO;
+  edge [arrowhead=open, style=dashed, label="persiste"];
+  ClienteDAO -> Cliente; CategoriaDAO -> Categoria; ProdutoDAO -> Produto; VendaDAO -> Venda; VendaItemDAO -> VendaItem;
+}
