@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+actor Visitante
+actor Cliente
+actor Admin
+actor Entregador
+rectangle "Sistema de Comércio Eletrônico" {
+  usecase "Entrar no sistema" as UC1
+  usecase "Abrir conta" as UC2
+  usecase "Listar produtos" as UC3
+  usecase "Inserir produto no carrinho" as UC4
+  usecase "Visualizar carrinho" as UC5
+  usecase "Comprar carrinho" as UC6
+  usecase "Listar minhas compras" as UC7
+  usecase "Visualizar perfil" as UC8
+  usecase "Manter cadastro de produtos" as UC9
+  usecase "Manter cadastro de categorias" as UC10
+  usecase "Manter cadastro de clientes" as UC11
+  usecase "Manter cadastro de entregadores" as UC12
+  usecase "Reajustar preço" as UC13
+  usecase "Listar vendas" as UC14
+  usecase "Distribuir entrega" as UC15
+  usecase "Visualizar minhas entregas" as UC16
+  usecase "Confirmar entrega" as UC17
+  usecase "Sair do sistema" as UC18
+}
+Visitante --> UC1
+Visitante --> UC2
+Cliente --> UC1
+Cliente --> UC3
+Cliente --> UC4
+Cliente --> UC5
+Cliente --> UC6
+Cliente --> UC7
+Cliente --> UC8
+Admin --> UC1
+Admin --> UC9
+Admin --> UC10
+Admin --> UC11
+Admin --> UC12
+Admin --> UC13
+Admin --> UC14
+Admin --> UC15
+Entregador --> UC1
+Entregador --> UC8
+Entregador --> UC16
+Entregador --> UC17
+Cliente --> UC18
+Admin --> UC18
+Entregador --> UC18
+@enduml

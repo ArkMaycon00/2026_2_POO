@@ -1,0 +1,43 @@
+@startuml
+class Cliente {
+  - id: int
+  - nome: str
+  - email: str
+  - telefone: str
+  - senha: str
+}
+class Entregador {
+  - id: int
+  - nome: str
+  - email: str
+  - telefone: str
+  - senha: str
+}
+class Categoria {
+  - id: int
+  - descricao: str
+}
+class Produto {
+  - id: int
+  - descricao: str
+  - preco: float
+  - estoque: int
+  - imagem: str
+}
+class Venda {
+  - id: int
+  - data: datetime
+  - total: float
+  - situacao: str
+}
+class VendaItem {
+  - id: int
+  - quantidade: int
+  - preco: float
+}
+Cliente "1" -- "0..*" Venda : realiza
+Entregador "0..1" -- "0..*" Venda : entrega
+Venda "1" *-- "1..*" VendaItem : contém
+Produto "1" -- "0..*" VendaItem : item de
+Categoria "1" -- "0..*" Produto : classifica
+@enduml

@@ -1,4 +1,4 @@
-from models.dao import DAO
+from dao.dao import DAO
 from models.cliente import Cliente
 
 class ClienteDAO(DAO):

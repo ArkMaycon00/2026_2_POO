@@ -1,4 +1,4 @@
-from models.dao import DAO
+from dao.dao import DAO
 from models.produto import Produto
 
 class ProdutoDAO(DAO):

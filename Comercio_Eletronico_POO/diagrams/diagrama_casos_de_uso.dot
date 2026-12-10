@@ -1,0 +1,24 @@
+digraph CasosDeUso {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.8", label="Diagrama de Casos de Uso — Comércio Eletrônico", labelloc=t, fontsize=20, fontname="Arial"];
+  node [fontname="Arial", fontsize=10]; edge [color="#555555", penwidth=1];
+  Visitante [shape=plaintext, label="♙ Visitante", fontsize=13];
+  Cliente [shape=plaintext, label="♙ Cliente", fontsize=13];
+  Admin [shape=plaintext, label="♙ Administrador", fontsize=13];
+  Entregador [shape=plaintext, label="♙ Entregador", fontsize=13];
+  subgraph cluster_sistema { label="Sistema de Comércio Eletrônico"; style="rounded"; color="#777777";
+    node [shape=ellipse, style=filled, fillcolor="#fff4cc", color="#8b7b45"];
+    login [label="Entrar no sistema"]; conta [label="Abrir conta"];
+    produtos [label="Listar produtos\n(com imagens)"]; carrinho [label="Visualizar carrinho\n(com imagens)"];
+    adicionar [label="Adicionar ao carrinho"]; comprar [label="Comprar carrinho"];
+    compras [label="Listar minhas compras\n(itens e imagens)"]; perfil [label="Visualizar / alterar perfil"];
+    cadprod [label="Manter cadastro de produtos\n(incluir imagem)"]; cadcat [label="Manter cadastro de categorias"];
+    cadcli [label="Manter cadastro de clientes"]; cadent [label="Manter cadastro de entregadores"];
+    reajuste [label="Reajustar preços"]; vendas [label="Listar vendas\n(com situação)"];
+    distribuir [label="Distribuir entrega"]; minhas [label="Visualizar minhas entregas"];
+    confirmar [label="Confirmar entrega"]; sair [label="Sair do sistema"];
+  }
+  Visitante -> login; Visitante -> conta;
+  Cliente -> login; Cliente -> produtos; Cliente -> carrinho; Cliente -> adicionar; Cliente -> comprar; Cliente -> compras; Cliente -> perfil; Cliente -> sair;
+  Admin -> login; Admin -> cadprod; Admin -> cadcat; Admin -> cadcli; Admin -> cadent; Admin -> reajuste; Admin -> vendas; Admin -> distribuir; Admin -> sair;
+  Entregador -> login; Entregador -> perfil; Entregador -> minhas; Entregador -> confirmar; Entregador -> sair;
+}

@@ -1,13 +1,16 @@
 from models.cliente import Cliente
-from models.clientedao import ClienteDAO
+from dao.clientedao import ClienteDAO
 from models.categoria import Categoria
-from models.categoriadao import CategoriaDAO
+from dao.categoriadao import CategoriaDAO
 from models.produto import Produto
-from models.produtodao import ProdutoDAO
+from dao.produtodao import ProdutoDAO
 from models.venda import Venda
-from models.vendadao import VendaDAO
+from dao.vendadao import VendaDAO
 from models.vendaitem import VendaItem
-from models.vendaitemdao import VendaItemDAO
+from dao.vendaitemdao import VendaItemDAO
+from models.entregador import Entregador
+from dao.entregadordao import EntregadorDAO
+from pathlib import Path
 
 class Service:
     # Autenticação e clientes
@@ -18,8 +21,12 @@ class Service:
             if senha != "admin": raise ValueError("Senha administrativa incorreta.")
             return {"id": 0, "nome": "Administrador", "email": "admin", "perfil": "admin"}
         cliente = next((c for c in ClienteDAO.listar() if c.get_email() == email), None)
-        if cliente is None or cliente.get_senha() != senha: return None
-        return {"id": cliente.get_id(), "nome": cliente.get_nome(), "email": cliente.get_email(), "perfil": "cliente"}
+        if cliente and cliente.get_senha() == senha:
+            return {"id": cliente.get_id(), "nome": cliente.get_nome(), "email": cliente.get_email(), "perfil": "cliente"}
+        entregador = next((e for e in EntregadorDAO.listar() if e.get_email() == email), None)
+        if entregador and entregador.get_senha() == senha:
+            return {"id": entregador.get_id(), "nome": entregador.get_nome(), "email": entregador.get_email(), "perfil": "entregador"}
+        return None
 
     @staticmethod
     def cliente_inserir(nome, email, fone, senha):
@@ -80,15 +87,16 @@ class Service:
     @staticmethod
     def produto_listar_id(id): return ProdutoDAO.listar_id(id)
     @staticmethod
-    def produto_inserir(descricao, preco, estoque, id_categoria):
-        obj = Produto(0, descricao, preco, estoque, id_categoria)
+    def produto_inserir(descricao, preco, estoque, id_categoria, imagem=""):
+        obj = Produto(0, descricao, preco, estoque, id_categoria, imagem)
         if CategoriaDAO.listar_id(id_categoria) is None: raise ValueError("Categoria não encontrada.")
         if any(p.get_descricao().casefold() == obj.get_descricao().casefold() for p in ProdutoDAO.listar()): raise ValueError("Já existe um produto com essa descrição.")
         return ProdutoDAO.inserir(obj)
     @staticmethod
-    def produto_atualizar(id, descricao, preco, estoque, id_categoria):
-        if ProdutoDAO.listar_id(id) is None: raise ValueError("Produto não encontrado.")
-        obj = Produto(id, descricao, preco, estoque, id_categoria)
+    def produto_atualizar(id, descricao, preco, estoque, id_categoria, imagem=None):
+        atual = ProdutoDAO.listar_id(id)
+        if atual is None: raise ValueError("Produto não encontrado.")
+        obj = Produto(id, descricao, preco, estoque, id_categoria, atual.get_imagem() if imagem is None else imagem)
         if CategoriaDAO.listar_id(id_categoria) is None: raise ValueError("Categoria não encontrada.")
         if any(p.get_id() != int(id) and p.get_descricao().casefold() == obj.get_descricao().casefold() for p in ProdutoDAO.listar()): raise ValueError("Já existe outro produto com essa descrição.")
         return ProdutoDAO.atualizar(obj)
@@ -172,6 +180,7 @@ class Service:
             produto.baixar_estoque(qtd)
             ProdutoDAO.atualizar(produto)
         venda.set_carrinho(False)
+        venda.set_situacao("pedido realizado")
         VendaDAO.atualizar(venda)
         return venda
     @staticmethod
@@ -181,3 +190,72 @@ class Service:
     def vendas_listar(): return sorted([v for v in VendaDAO.listar() if not v.get_carrinho()], key=lambda v:v.get_data(), reverse=True)
     @staticmethod
     def venda_itens(id_venda): return [i for i in VendaItemDAO.listar() if i.get_id_venda() == int(id_venda)]
+
+
+    # Entregadores e distribuição dos pedidos (Tarefa Final)
+    @staticmethod
+    def entregador_cadastrar(nome, email, telefone, senha):
+        novo = Entregador(0, nome, email, telefone, senha)
+        if novo.get_email() == "admin" or any(c.get_email() == novo.get_email() for c in ClienteDAO.listar()) or any(e.get_email() == novo.get_email() for e in EntregadorDAO.listar()):
+            raise ValueError("Este e-mail já está sendo utilizado.")
+        return EntregadorDAO.inserir(novo)
+
+    @staticmethod
+    def entregadores_listar(): return EntregadorDAO.listar()
+
+    @staticmethod
+    def entregador_atualizar(id, nome, email, telefone, senha=""):
+        atual = EntregadorDAO.listar_id(id)
+        if atual is None: raise ValueError("Entregador não encontrado.")
+        novo = Entregador(id, nome, email, telefone, senha or atual.get_senha())
+        if any(e.get_id() != int(id) and e.get_email() == novo.get_email() for e in EntregadorDAO.listar()) or any(c.get_email() == novo.get_email() for c in ClienteDAO.listar()):
+            raise ValueError("Este e-mail já está sendo utilizado.")
+        return EntregadorDAO.atualizar(novo)
+
+    @staticmethod
+    def entregador_excluir(id):
+        if any(v.get_id_entregador() == int(id) for v in Service.vendas_listar()):
+            raise ValueError("Não é possível excluir um entregador que possui pedidos atribuídos.")
+        if not EntregadorDAO.excluir(id): raise ValueError("Entregador não encontrado.")
+        return True
+
+    @staticmethod
+    def distribuir_entrega(id_venda, id_entregador):
+        venda = VendaDAO.listar_id(id_venda)
+        entregador = EntregadorDAO.listar_id(id_entregador)
+        if venda is None or venda.get_carrinho(): raise ValueError("Pedido não encontrado.")
+        if entregador is None: raise ValueError("Selecione um entregador válido.")
+        if venda.get_situacao() == "pedido entregue": raise ValueError("Este pedido já foi entregue.")
+        venda.set_id_entregador(entregador.get_id())
+        venda.set_situacao("pedido enviado")
+        return VendaDAO.atualizar(venda)
+
+    @staticmethod
+    def entregas_entregador(id_entregador):
+        return sorted([v for v in Service.vendas_listar() if v.get_id_entregador() == int(id_entregador)], key=lambda v:v.get_data(), reverse=True)
+
+    @staticmethod
+    def confirmar_entrega(id_venda, id_entregador):
+        venda = VendaDAO.listar_id(id_venda)
+        if venda is None or venda.get_carrinho(): raise ValueError("Pedido não encontrado.")
+        if venda.get_id_entregador() != int(id_entregador): raise ValueError("Este pedido não está atribuído a você.")
+        if venda.get_situacao() != "pedido enviado": raise ValueError("Somente pedidos enviados podem ser confirmados.")
+        venda.set_situacao("pedido entregue")
+        return VendaDAO.atualizar(venda)
+
+    @staticmethod
+    def imagem_salvar(upload, produto_id=None):
+        if upload is None: return ""
+        extensao = Path(upload.name).suffix.lower()
+        if extensao not in (".png", ".jpg", ".jpeg", ".webp"):
+            raise ValueError("Use uma imagem PNG, JPG ou WEBP.")
+        pasta = Path(__file__).resolve().parent / "imagens"
+        pasta.mkdir(exist_ok=True)
+        nome = f"produto_{produto_id or 'novo'}_{abs(hash(upload.name + str(upload.size)))}{extensao}"
+        destino = pasta / nome
+        destino.write_bytes(upload.getbuffer())
+        return f"imagens/{nome}"
+
+    @staticmethod
+    def perfil_cliente_atualizar(id, nome, email, telefone, senha=""):
+        return Service.cliente_atualizar(id, nome, email, telefone, senha)

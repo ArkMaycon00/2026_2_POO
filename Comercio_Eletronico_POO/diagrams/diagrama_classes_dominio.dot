@@ -1,0 +1,16 @@
+digraph Dominio {
+ graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.55", ranksep="0.9", label="Diagrama de Classes de Domínio — Comércio Eletrônico", labelloc=t, fontsize=20, fontname="Arial"];
+ node [shape=record, style="rounded,filled", fillcolor="#eef5ff", color="#55718f", fontname="Arial", fontsize=10];
+ edge [fontname="Arial", fontsize=9, color="#555555", arrowhead=none];
+ Cliente [label="{Cliente|id: int\lnome: str\lemail: str\ltelefone: str\lsenha: str\l}"];
+ Entregador [label="{Entregador|id: int\lnome: str\lemail: str\ltelefone: str\lsenha: str\l}"];
+ Categoria [label="{Categoria|id: int\ldescricao: str\l}"];
+ Produto [label="{Produto|id: int\ldescricao: str\lpreco: float\lestoque: int\limagem: str\l}"];
+ Venda [label="{Venda|id: int\ldata: datetime\ltotal: float\lsituacao: str\lid_entregador: int?\l}"];
+ VendaItem [label="{VendaItem|id: int\lquantidade: int\lpreco: float\l}"];
+ Cliente -> Venda [label="realiza 1 : 0..*"];
+ Entregador -> Venda [label="é responsável por 0..1 : 0..*"];
+ Venda -> VendaItem [label="contém 1 : 1..*", arrowhead=diamond];
+ Produto -> VendaItem [label="referenciado em 1 : 0..*"];
+ Categoria -> Produto [label="classifica 1 : 0..*"];
+}

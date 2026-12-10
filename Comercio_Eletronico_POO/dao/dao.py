@@ -19,7 +19,7 @@ class DAO(ABC):
         cls.objetos = []  # cada DAO filho tem sua própria lista em memória
 
     @classmethod
-    def caminho(cls): return Path(__file__).resolve().parent.parent / cls.arquivo
+    def caminho(cls): return Path(__file__).resolve().parent.parent / "data" / cls.arquivo
     @classmethod
     def abrir(cls):
         try:
