@@ -1,0 +1,66 @@
+[
+    {
+        "id": 1,
+        "descricao": "Bola Futsal Penalty Rx 500 Xxiii Cor Azul",
+        "preco": 136.5,
+        "estoque": 10,
+        "id_categoria": 1,
+        "imagem": "produto_1_152846472587923548.png"
+    },
+    {
+        "id": 2,
+        "descricao": "Chuteira Infantil Society Tenis Futebol Cr",
+        "preco": 84.63,
+        "estoque": 9,
+        "id_categoria": 1,
+        "imagem": "produto_novo_6590950945457646181.png"
+    },
+    {
+        "id": 3,
+        "descricao": "Notebook Vaio Fe16 Amd Ryzen 7-5825u Linux 16gb RAM 512gb Ssd Wi-Fi 6 Tela 16\" Ips Wuxga Antirreflexo Cinza Grafite Vjfe69f11xb0121h",
+        "preco": 5509.9,
+        "estoque": 9,
+        "id_categoria": 2,
+        "imagem": "produto_novo_3414644196399587924.png"
+    },
+    {
+        "id": 4,
+        "descricao": "Tablet Lenovo Tab 10.1¨ Wifi 5 64gb 4gb De Ram Android 14 Cinza",
+        "preco": 1302.21,
+        "estoque": 10,
+        "id_categoria": 2,
+        "imagem": "produto_novo_3023336964829843342.png"
+    },
+    {
+        "id": 5,
+        "descricao": "Inova Fone Gancho Aberto Bt 6.0 Esporte Chamada Clara Bateri",
+        "preco": 79.17,
+        "estoque": 10,
+        "id_categoria": 2,
+        "imagem": "produto_novo_2127895931991306125.png"
+    },
+    {
+        "id": 6,
+        "descricao": "Carrinho de Controle Remoto Monster Truck Off Road 25 km/h Escala 1:16 Carro de Controle 2.4 GHz Recarregável com 2 Baterias Corpo em Liga Metálica Preto Kizumba",
+        "preco": 147.0,
+        "estoque": 9,
+        "id_categoria": 3,
+        "imagem": "produto_novo_6593747291818010363.png"
+    },
+    {
+        "id": 7,
+        "descricao": "Cozinha Infantil Grande Completa Sai Agua De Verdade 92cm Com Fruteira Geladeira E Acessorios",
+        "preco": 217.0,
+        "estoque": 10,
+        "id_categoria": 3,
+        "imagem": "produto_novo_3921214313619527503.png"
+    },
+    {
+        "id": 8,
+        "descricao": "Hot Wheels Pista City Shark Chompbeach Praia Tubarão",
+        "preco": 214.0,
+        "estoque": 10,
+        "id_categoria": 3,
+        "imagem": "produto_novo_4867178853346056805.png"
+    }
+]

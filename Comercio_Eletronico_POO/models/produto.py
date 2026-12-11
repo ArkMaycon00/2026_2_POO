@@ -7,33 +7,41 @@ class Produto:
         self.set_id_categoria(id_categoria)
         self.set_imagem(imagem)
 
-    def set_id(self, valor):
-        valor = int(valor)
-        if valor < 0: raise ValueError("O ID do produto não pode ser negativo.")
-        self.__id = valor
+    # ---- set ----
+    def set_id(self, id):
+        id = int(id)
+        if id < 0:
+            raise ValueError("O ID do produto não pode ser negativo.")
+        self.__id = id
 
-    def set_descricao(self, valor):
-        if not isinstance(valor, str) or not valor.strip(): raise ValueError("A descrição do produto é obrigatória.")
-        self.__descricao = valor.strip()
+    def set_descricao(self, descricao):
+        if not isinstance(descricao, str) or not descricao.strip():
+            raise ValueError("A descrição do produto não pode ficar vazia.")
+        self.__descricao = descricao.strip()
 
-    def set_preco(self, valor):
-        valor = float(valor)
-        if valor < 0: raise ValueError("O preço não pode ser negativo.")
-        self.__preco = round(valor, 2)
+    def set_preco(self, preco):
+        preco = float(preco)
+        if preco < 0:
+            raise ValueError("O preço do produto não pode ser negativo.")
+        self.__preco = round(preco, 2)
 
-    def set_estoque(self, valor):
-        valor = int(valor)
-        if valor < 0: raise ValueError("O estoque não pode ser negativo.")
-        self.__estoque = valor
+    def set_estoque(self, estoque):
+        estoque = int(estoque)
+        if estoque < 0:
+            raise ValueError("O estoque do produto não pode ser negativo.")
+        self.__estoque = estoque
 
-    def set_id_categoria(self, valor):
-        valor = int(valor)
-        if valor < 0: raise ValueError("A categoria informada é inválida.")
-        self.__id_categoria = valor
+    def set_id_categoria(self, id_categoria):
+        id_categoria = int(id_categoria)
+        if id_categoria < 0:
+            raise ValueError("A categoria informada é inválida.")
+        self.__id_categoria = id_categoria
 
-    def set_imagem(self, valor):
-        self.__imagem = valor.strip() if isinstance(valor, str) else ""
+    def set_imagem(self, imagem):
+        # Guarda só o nome do arquivo dentro da pasta imagens/. Vazio = produto sem imagem.
+        self.__imagem = (imagem or "").strip()
 
+    # ---- get ----
     def get_id(self): return self.__id
     def get_descricao(self): return self.__descricao
     def get_preco(self): return self.__preco
@@ -41,21 +49,30 @@ class Produto:
     def get_id_categoria(self): return self.__id_categoria
     def get_imagem(self): return self.__imagem
 
-    def baixar_estoque(self, quantidade):
-        quantidade = int(quantidade)
-        if quantidade <= 0: raise ValueError("A quantidade deve ser maior que zero.")
-        if quantidade > self.__estoque: raise ValueError(f"Estoque insuficiente para {self.__descricao}.")
-        self.__estoque -= quantidade
+    # ---- comportamento ----
+    def baixar_estoque(self, qtd):
+        qtd = int(qtd)
+        if qtd <= 0:
+            raise ValueError("A quantidade para venda deve ser maior que zero.")
+        if qtd > self.__estoque:
+            raise ValueError(f"Estoque insuficiente para {self.__descricao}. Disponível: {self.__estoque}.")
+        self.__estoque -= qtd
 
+    # ---- persistência ----
     def to_json(self):
-        return {"id": self.__id, "descricao": self.__descricao, "preco": self.__preco,
-                "estoque": self.__estoque, "id_categoria": self.__id_categoria,
-                "imagem": self.__imagem}
+        return {
+            "id": self.__id,
+            "descricao": self.__descricao,
+            "preco": self.__preco,
+            "estoque": self.__estoque,
+            "id_categoria": self.__id_categoria,
+            "imagem": self.__imagem,
+        }
 
     @staticmethod
-    def from_json(dados):
-        return Produto(dados["id"], dados["descricao"], dados["preco"], dados["estoque"],
-                       dados["id_categoria"], dados.get("imagem", ""))
+    def from_json(dic):
+        return Produto(dic["id"], dic["descricao"], dic["preco"], dic["estoque"],
+                       dic["id_categoria"], dic.get("imagem", ""))
 
     def __str__(self):
-        return f"{self.__id} - {self.__descricao} - R$ {self.__preco:.2f}"
+        return f"{self.__id} - {self.__descricao} - R$ {self.__preco:.2f} - Estoque: {self.__estoque}"

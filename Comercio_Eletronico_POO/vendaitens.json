@@ -1,0 +1,23 @@
+[
+    {
+        "id": 1,
+        "qtd": 1,
+        "preco": 5509.9,
+        "id_venda": 1,
+        "id_produto": 3
+    },
+    {
+        "id": 3,
+        "qtd": 1,
+        "preco": 147.0,
+        "id_venda": 1,
+        "id_produto": 6
+    },
+    {
+        "id": 5,
+        "qtd": 1,
+        "preco": 84.63,
+        "id_venda": 1,
+        "id_produto": 2
+    }
+]

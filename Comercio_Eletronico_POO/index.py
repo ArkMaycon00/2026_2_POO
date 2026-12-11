@@ -1,55 +1,77 @@
 import streamlit as st
 
-from templates import (
-    login_ui, manter_usuario_ui, manter_categoria_ui, manter_produtos_ui,
-    reajustar_preco_ui, gerenciar_vendas_ui, manter_entregadores_ui,
-    catalogo_produtos_ui, checkout_ui, minhas_compras_ui,
-    minhas_entregas_ui, visualizar_perfil_ui,
-)
+from templates.admin.distribuirentregaui import DistribuirEntregaUI
+from templates.admin.listarvendasui import ListarVendasUI
+from templates.admin.mantercategoriaui import ManterCategoriaUI
+from templates.admin.manterclienteui import ManterClienteUI
+from templates.admin.manterentregadorui import ManterEntregadorUI
+from templates.admin.manterprodutoui import ManterProdutoUI
+from templates.admin.reajustarprecoui import ReajustarPrecoUI
+from templates.cliente.avaliarprodutoui import AvaliarProdutoUI
+from templates.cliente.listarcomprasui import ListarComprasUI
+from templates.cliente.listarprodutoui import ListarProdutoUI
+from templates.cliente.visualizarcarrinhoui import VisualizarCarrinhoUI
+from templates.entregador.confirmarentregaui import ConfirmarEntregaUI
+from templates.entregador.minhasentregasui import MinhasEntregasUI
+from templates.perfilui import PerfilUI
+from templates.visitante.abrircontaui import AbrirContaUI
+from templates.visitante.entrarui import EntrarUI
 
-PAGINAS = {
+# Menu de cada perfil: texto do menu -> página (cada página fica em seu próprio arquivo).
+MENUS = {
+    "visitante": {
+        "Entrar no sistema": EntrarUI.main,
+        "Abrir conta": AbrirContaUI.main,
+    },
     "admin": {
-        "Clientes": manter_usuario_ui,
-        "Categorias": manter_categoria_ui,
-        "Produtos": manter_produtos_ui,
-        "Reajustar preços": reajustar_preco_ui,
-        "Vendas e entregas": gerenciar_vendas_ui,
-        "Entregadores": manter_entregadores_ui,
+        "Cadastro de Clientes": ManterClienteUI.main,
+        "Cadastro de Entregadores": ManterEntregadorUI.main,
+        "Cadastro de Categorias": ManterCategoriaUI.main,
+        "Cadastro de Produtos": ManterProdutoUI.main,
+        "Reajustar Preços": ReajustarPrecoUI.main,
+        "Distribuir Entregas": DistribuirEntregaUI.main,
+        "Listar Vendas": ListarVendasUI.main,
     },
     "cliente": {
-        "Listar produtos": catalogo_produtos_ui,
-        "Visualizar carrinho": checkout_ui,
-        "Minhas compras": minhas_compras_ui,
-        "Meu perfil": visualizar_perfil_ui,
+        "Listar Produtos": ListarProdutoUI.main,
+        "Visualizar Carrinho": VisualizarCarrinhoUI.main,
+        "Minhas Compras": ListarComprasUI.main,
+        "Avaliar Produtos": AvaliarProdutoUI.main,
+        "Meu Perfil": PerfilUI.main,
     },
     "entregador": {
-        "Minhas entregas": minhas_entregas_ui,
-        "Meu perfil": visualizar_perfil_ui,
+        "Minhas Entregas": MinhasEntregasUI.main,
+        "Confirmar Entrega": ConfirmarEntregaUI.main,
+        "Meu Perfil": PerfilUI.main,
     },
 }
 
-def main():
-    st.set_page_config(page_title="Comércio Eletrônico", page_icon="🛒", layout="wide")
-    if "usuario" not in st.session_state:
-        st.session_state.usuario = None
 
-    usuario = st.session_state.usuario
-    if usuario is None:
-        login_ui.mostrar()
-        return
+class IndexUI:
+    @staticmethod
+    def main():
+        st.set_page_config(page_title="Comércio Eletrônico", page_icon="🛒", layout="wide")
+        if "usuario" not in st.session_state:
+            st.session_state.usuario = None
 
-    st.sidebar.title("Comércio Eletrônico")
-    st.sidebar.write(f"Olá, **{usuario['nome']}**")
-    st.sidebar.caption(f"Perfil: {usuario['perfil'].capitalize()}")
+        usuario = st.session_state.usuario
+        perfil = usuario["perfil"] if usuario else "visitante"
 
-    opcoes = PAGINAS[usuario["perfil"]]
-    pagina = st.sidebar.radio("Menu", list(opcoes))
-    st.sidebar.divider()
-    if st.sidebar.button("Sair do sistema"):
-        st.session_state.usuario = None
-        st.rerun()
+        st.sidebar.title("Comércio Eletrônico")
+        if usuario:
+            st.sidebar.write(f"Olá, **{usuario['nome']}**")
+            st.sidebar.caption(f"Perfil: {perfil.capitalize()}")
 
-    opcoes[pagina].mostrar()
+        menu = MENUS[perfil]
+        opcao = st.sidebar.radio("Menu", list(menu), key=f"menu_{perfil}")
+        menu[opcao]()  # abre a página escolhida
+
+        if usuario:
+            st.sidebar.divider()
+            if st.sidebar.button("Sair do sistema"):
+                st.session_state.usuario = None
+                st.rerun()
+
 
 if __name__ == "__main__":
-    main()
+    IndexUI.main()
